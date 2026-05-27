@@ -19,7 +19,7 @@ export function RouteTransitions({ children }: { children: React.ReactNode }) {
       >
         <div className="pointer-events-none fixed inset-0 -z-10">
           <div className="absolute inset-0 bg-background" />
-          <div className="absolute inset-0 opacity-[0.18] [background-image:radial-gradient(60%_45%_at_25%_15%,rgba(225,29,72,0.18),transparent_60%),radial-gradient(55%_42%_at_72%_70%,rgba(79,70,229,0.14),transparent_62%)] dark:opacity-[0.22]" />
+          <div className="absolute inset-0 bg-[radial-gradient(60%_45%_at_25%_15%,rgba(225,29,72,0.18),transparent_60%),radial-gradient(55%_42%_at_72%_70%,rgba(79,70,229,0.14),transparent_62%)] opacity-[0.18] dark:opacity-[0.22]" />
         </div>
         {children}
       </motion.div>
