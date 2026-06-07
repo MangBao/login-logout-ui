@@ -7,14 +7,21 @@ import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { toVietnameseAuthError } from "@/lib/amplifyErrors";
 
 export function Topbar() {
   const { user, logout } = useAuth();
   const router = useRouter();
+  const [error, setError] = React.useState<string | null>(null);
 
-  const onLogout = () => {
-    logout();
-    router.push("/");
+  const onLogout = async () => {
+    setError(null);
+    try {
+      await logout();
+      router.push("/login");
+    } catch (e) {
+      setError(toVietnameseAuthError(e));
+    }
   };
 
   return (
@@ -26,6 +33,7 @@ export function Topbar() {
         <p className="text-xs text-muted">
           Một dashboard tối giản, sạch sẽ, đúng chuẩn Tokyo Life.
         </p>
+        {error ? <p className="mt-2 text-xs text-accent">{error}</p> : null}
       </div>
 
       <div className="flex items-center gap-3">

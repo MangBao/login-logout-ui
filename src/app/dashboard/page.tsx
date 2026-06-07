@@ -3,21 +3,56 @@
 import * as React from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/providers/AuthProvider";
+import { getCurrentUser } from "aws-amplify/auth";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { DataTable } from "@/components/dashboard/DataTable";
 
 export default function DashboardPage() {
-  const { isAuthenticated } = useAuth();
   const router = useRouter();
+  const [checking, setChecking] = React.useState(true);
+  const [authorized, setAuthorized] = React.useState(false);
 
   React.useEffect(() => {
-    if (!isAuthenticated) router.replace("/");
-  }, [isAuthenticated, router]);
+    let alive = true;
+    (async () => {
+      setChecking(true);
+      try {
+        await getCurrentUser();
+        if (!alive) return;
+        setAuthorized(true);
+      } catch {
+        if (!alive) return;
+        setAuthorized(false);
+        router.replace("/login");
+      } finally {
+        if (!alive) return;
+        setChecking(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [router]);
 
-  if (!isAuthenticated) return null;
+  if (checking) {
+    return (
+      <div className="flex min-h-dvh w-full items-center justify-center bg-background">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
+          className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-(--shadow)"
+        >
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-foreground/70" />
+          <span className="text-sm text-muted">Đang kiểm tra phiên đăng nhập…</span>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (!authorized) return null;
 
   return (
     <div className="flex min-h-dvh w-full bg-background">
